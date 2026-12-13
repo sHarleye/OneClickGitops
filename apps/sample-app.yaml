@@ -1,0 +1,23 @@
+# Application con: ArgoCD đọc overlay dev của sample-app và đồng bộ vào namespace sample-app
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sample-app
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io   # xóa Application thì xóa luôn tài nguyên
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/sHarleye/OneClickGitops.git
+    targetRevision: main
+    path: workloads/sample-app/overlays/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: sample-app
+  syncPolicy:
+    automated:
+      prune: true      # file bị xóa trong Git -> xóa trong cụm
+      selfHeal: true   # ai sửa tay trong cụm -> ArgoCD đưa về như Git
+    syncOptions:
+      - CreateNamespace=true

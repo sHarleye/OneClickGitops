@@ -1,0 +1,24 @@
+# (Tùy chọn, làm sau) Grafana cài qua Helm chart, quản bởi ArgoCD.
+# Đổi tên file thành grafana.yaml để bật.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: grafana
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://grafana.github.io/helm-charts
+    chart: grafana
+    targetRevision: "*"          # TODO: ghim phiên bản chart
+    helm:
+      valuesObject:
+        # TODO: datasource trỏ tới Managed Prometheus (qua frontend proxy + Workload Identity)
+        persistence:
+          enabled: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]

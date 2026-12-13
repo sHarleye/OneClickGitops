@@ -1,0 +1,13 @@
+# Overlay dev: chỉ ghi phần KHÁC base. Thêm overlays/staging, overlays/prod tương tự.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: sample-app
+resources:
+  - ../../base
+patches:
+  - target: { kind: Deployment, name: sample-app }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+# TODO: images: [{ name: nginxinc/nginx-unprivileged, newTag: "1.27" }] để đổi tag theo env
